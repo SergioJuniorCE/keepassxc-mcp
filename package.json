@@ -1,0 +1,21 @@
+{
+  "name": "keepassxc-mcp",
+  "version": "0.3.0",
+  "description": "MCP server for KeePassXC password manager using the browser integration protocol",
+  "license": "BSD-2-Clause",
+  "type": "module",
+  "bin": { "keepassxc-mcp": "src/server.ts" },
+  "scripts": {
+    "start": "bun src/server.ts",
+    "test": "bun test",
+    "typecheck": "tsc",
+    "build": "bun build src/server.ts --compile --outfile dist/keepassxc-mcp"
+  },
+  "dependencies": {
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.8.0"
+  }
+}

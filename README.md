@@ -1,6 +1,6 @@
 # KeePassXC MCP Server
 
-MCP (Model Context Protocol) server for [KeePassXC](https://keepassxc.org/) password manager. Uses the same browser integration protocol as the KeePassXC Firefox/Chrome extension — communicating over Unix domain sockets or TCP with NaCl box encryption.
+MCP (Model Context Protocol) server for [KeePassXC](https://keepassxc.org/) password manager. Uses the same browser integration protocol as the KeePassXC Firefox/Chrome extension — communicating over Unix domain sockets, Windows named pipes or TCP with NaCl box encryption.
 
 ## Features
 
@@ -18,7 +18,7 @@ MCP (Model Context Protocol) server for [KeePassXC](https://keepassxc.org/) pass
 1. **KeePassXC** running with **Browser Integration** enabled:
    - Settings → Browser Integration → Enable browser integration
    - The database must be unlocked for most operations
-2. **Python** ≥ 3.10
+2. **[Bun](https://bun.sh/)** (only to run from source or build; the compiled binary needs nothing)
 
 ## Setup
 
@@ -26,17 +26,15 @@ MCP (Model Context Protocol) server for [KeePassXC](https://keepassxc.org/) pass
 
 ```bash
 cd keepassxc-mcp
-pip install .
-```
-
-Or for development:
-```bash
-pip install -e .
+bun install
+bun test            # end-to-end test against a fake KeePassXC
+bun run build       # optional: standalone binary at dist/keepassxc-mcp(.exe)
 ```
 
 ### Local (KeePassXC on same machine)
 
-The server auto-detects the Unix socket path:
+The server auto-detects where KeePassXC listens:
+- **Windows:** the named pipe `\\.\pipe\org.keepassxc.KeePassXC.BrowserServer_<USERNAME>` — no bridge needed
 - **Linux:** `$XDG_RUNTIME_DIR/kpxc_server` or `/run/user/<uid>/kpxc_server`
 - **macOS:** `$TMPDIR/kpxc_server` or `/tmp/kpxc_server`
 
@@ -96,11 +94,12 @@ zig cc -O2 -target x86_64-windows-gnu bridge/kpxc-bridge.c bridge/resources/kpxc
 
 Then configure the MCP server to connect via TCP (see environment variables below).
 
-## Windsurf Configuration
+## MCP Client Configuration
 
-Add to `~/.codeium/windsurf/mcp_config.json`:
+Point `command` at the compiled binary (e.g. `C:\tools\keepassxc-mcp.exe`), or use `"command": "bun", "args": ["/path/to/keepassxc-mcp/src/server.ts"]`. Claude Code: `claude mcp add keepassxc -- C:\tools\keepassxc-mcp.exe`.
 
-### Local socket
+
+### Local (socket or named pipe), e.g. Windsurf `~/.codeium/windsurf/mcp_config.json`
 ```json
 {
   "mcpServers": {
@@ -133,7 +132,7 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
 |---|---|---|
 | `KEEPASSXC_HOST` | *(unset)* | TCP host (enables TCP mode instead of Unix socket) |
 | `KEEPASSXC_PORT` | *(unset)* | TCP port |
-| `KEEPASSXC_SOCKET` | auto-detected | Unix domain socket path |
+| `KEEPASSXC_SOCKET` | auto-detected | Unix socket path, or named pipe path on Windows |
 | `KEEPASSXC_IDENTITY` | `~/.local/share/keepassxc-mcp/identity.json` | Path to persistent association identity |
 | `KEEPASSXC_TIMEOUT` | `30000` | Response timeout in milliseconds |
 
