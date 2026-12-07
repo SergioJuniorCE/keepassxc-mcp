@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.js.map
+*.exe
+*.pdb
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+bridge/*.exe
+bridge/*.pdb
