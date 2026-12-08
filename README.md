@@ -2,6 +2,8 @@
 
 MCP (Model Context Protocol) server for [KeePassXC](https://keepassxc.org/) password manager. Uses the same browser integration protocol as the KeePassXC Firefox/Chrome extension — communicating over Unix domain sockets, Windows named pipes or TCP with NaCl box encryption.
 
+> Bun/TypeScript port of [tuaris/keepassxc-mcp](https://github.com/tuaris/keepassxc-mcp) with native Windows support: connects straight to the KeePassXC named pipe, no bridge or Python needed.
+
 ## Features
 
 - **get_logins** — Look up credentials by URL
